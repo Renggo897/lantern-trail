@@ -1,0 +1,55 @@
+// Each level: theft [amount, tick]; named nodes; real transfers; decoys.
+// edge = [from, to, amount, tick, real(1/0)]
+// Decoy destinations are auto-created dead-end wallets.
+const LEVELS=[
+{title:"The Drain",root:0,theft:[12000,10],
+ blurb:"Twelve thousand units left the Lantern Fund in one transfer. Money on a ledger is never lost, only moved. Open the wallet, then select the outgoing transfers that add up exactly to what it received.",
+ outro:"Two exchanges, two deposits. The thief is cashing out in pieces. That was the easy part.",
+ names:{X1:["Kestrel Exchange","exchange"],X2:["Dockside Exchange","exchange"]},
+ edges:[["A","B",7000,12,1],["A","C",5000,12,1],["A","d1",3100,13,0],["A","d2",4400,14,0],["A","d3",6100,15,0],
+        ["B","X1",7000,15,1],["C","X2",5000,16,1]]},
+{title:"Out of Order",root:0,theft:[20000,20],
+ blurb:"New rule: money cannot leave a wallet before it arrives. Every transfer shows its tick. Anything older than the tick the funds arrived is a decoy, even when the amount looks perfect.",
+ outro:"The thief padded the trail with old transfers of the same size. Time is a witness too.",
+ names:{X1:["Kestrel Exchange","exchange"],X2:["Dockside Exchange","exchange"],X3:["Harbor Exchange","exchange"]},
+ edges:[["A","B",11000,24,1],["A","C",9000,24,1],["A","d1",11000,18,0],["A","d2",9000,19,0],["A","d3",5000,26,0],
+        ["B","X1",11000,30,1],["C","G",9000,27,1],["C","d4",9000,21,0],
+        ["G","X2",5000,31,1],["G","X3",4000,32,1],["G","d5",2500,33,0]]},
+{title:"Fingerprints",root:0,theft:[7318,40],
+ blurb:"The funds enter a mixer, which sprays them across many transfers. Odd amounts are fingerprints: only one combination of valid transfers adds up to the exact total. Watch for clues about who runs a wallet.",
+ outro:"The mixer did not hide the money, it only made you do arithmetic. One wallet was funded by a forum account. You have your first clue.",
+ names:{M:["Whirlpool Mixer","mixer"],X1:["Kestrel Exchange","exchange"],X2:["Dockside Exchange","exchange"],X3:["Harbor Exchange","exchange"],
+        P3:[null,"wallet","Gas for this wallet was paid by an account that posts online as \"tide_runner\"."]},
+ edges:[["A","M",7318,41,1],["A","d0",7318,30,0],
+        ["M","P1",2318,44,1],["M","P2",1742,45,1],["M","P3",3258,46,1],["M","d1",4240,45,0],["M","d2",3423,46,0],["M","d3",3221,44,0],["M","d4",1774,47,0],["M","d5",1099,46,0],
+        ["P1","X1",2318,50,1],["P2","B1",1742,48,1],["B1","X2",1742,53,1],["P3","X3",3258,52,1]]},
+{title:"Across the Bridge",root:0,theft:[31500,60],
+ blurb:"A bridge moves value to another chain and splits it three ways. Trace every branch until all of it lands. Clues are collected automatically in your case file.",
+ outro:"Three branches, three exchanges. One branch was funded by an account that is only ever active in the small hours of the Jakarta night.",
+ names:{Br:["Skyline Bridge","bridge"],X1:["Kestrel Exchange","exchange"],X2:["Dockside Exchange","exchange"],X3:["Harbor Exchange","exchange"],
+        C2:[null,"wallet","The funding account for this wallet is only ever active between 02:00 and 05:00, UTC+7."]},
+ edges:[["A","Br",31500,62,1],["A","d0",31500,50,0],
+        ["Br","C1",12000,66,1],["Br","C2",9500,67,1],["Br","C3",10000,68,1],["Br","d1",8126,65,0],["Br","d2",14533,66,0],["Br","d3",4751,67,0],["Br","d4",15514,68,0],
+        ["C1","X1",12000,75,1],["C1","d5",12000,58,0],
+        ["C2","X2",9500,74,1],
+        ["C3","D1",6000,72,1],["C3","D2",4000,73,1],["C3","d6",6000,59,0],["C3","d7",3500,75,0],
+        ["D1","X3",6000,78,1],["D2","X2",4000,79,1]]},
+{title:"Last Mile",root:0,theft:[48250,100],
+ blurb:"Everything at once: splits, a mixer and long chains. Follow every branch. The last wallet will leave something behind.",
+ outro:"The trail ends at the Northgate Exchange, with a memo on the deposit. Now you know enough to name the thief.",
+ names:{M:["Whirlpool Mixer","mixer"],X1:["Kestrel Exchange","exchange"],X2:["Dockside Exchange","exchange"],X3:["Harbor Exchange","exchange"],
+        X4:["Northgate Exchange","exchange","The deposit memo reads: \"caught the 6:40 ferry, back by noon\"."]},
+ edges:[["A","B1",18250,103,1],["A","B2",30000,104,1],["A","d1",8000,101,0],["A","d2",12000,105,0],["A","d3",25000,102,0],["A","d4",48250,90,0],
+        ["B1","M",18250,106,1],["B1","d5",18250,95,0],
+        ["M","R1",9100,108,1],["M","R2",9150,109,1],["M","d6",3300,110,0],["M","d7",6000,111,0],["M","d8",4700,110,0],
+        ["R1","X1",9100,112,1],["R2","Z1",5000,111,1],["R2","Z2",4150,112,1],["R2","d9",2000,113,0],
+        ["Z1","X2",5000,115,1],["Z2","X3",4150,116,1],
+        ["B2","C1",14000,107,1],["B2","C2",16000,108,1],["B2","d10",10991,108,0],["B2","d11",3762,109,0],["B2","d12",30000,99,0],
+        ["C1","X1",14000,113,1],["C2","X4",16000,114,1]]}
+];
+const SUSPECTS=[
+ {n:"Mara Voss",role:"External auditor",d:"Posts online as tide_runner. Lives in Lisbon (UTC+0). Drives to work.",thief:false},
+ {n:"Kenji Arata",role:"Fund treasurer",d:"Posts online as night_heron. Lives in Jakarta (UTC+7). Takes the ferry every day.",thief:false},
+ {n:"Idris Calloway",role:"Junior operations engineer",d:"Posts online as tide_runner. Lives in Jakarta (UTC+7). Takes the ferry every day.",thief:true}
+];
+if(typeof module!=='undefined')module.exports={LEVELS,SUSPECTS};
